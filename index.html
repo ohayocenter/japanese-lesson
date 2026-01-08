@@ -3,15 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>中上級者向け：カジュアルな話し方マスター (Casual Japanese Master)</title>
+    <title>カジュアル日本語マスター - 中上級レッスン</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
     <style>
         body {
             font-family: 'Noto Sans JP', sans-serif;
-            background-color: #FDFBF7; /* Cream/Paper background */
-            color: #4A4A4A;
+            background-color: #FDFBF7;
+            color: #333;
+            scroll-behavior: smooth;
         }
         .chart-container {
             position: relative;
@@ -19,389 +20,276 @@
             max-width: 600px;
             margin: 0 auto;
             height: 300px;
-            max-height: 400px;
         }
         .chat-bubble {
-            position: relative;
-            max-width: 80%;
+            max-width: 85%;
             padding: 1rem;
-            border-radius: 1rem;
+            border-radius: 1.25rem;
             cursor: pointer;
-            transition: all 0.2s ease;
+            transition: transform 0.2s, box-shadow 0.2s;
         }
         .chat-bubble:hover {
             transform: translateY(-2px);
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-        }
-        .chat-bubble::after {
-            content: 'Click for translation';
-            position: absolute;
-            bottom: -1.2rem;
-            right: 0.5rem;
-            font-size: 0.7rem;
-            color: #9CA3AF;
-            opacity: 0;
-            transition: opacity 0.2s;
-        }
-        .chat-bubble:hover::after {
-            opacity: 1;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
         }
         .translation {
             display: none;
-            margin-top: 0.5rem;
-            padding-top: 0.5rem;
-            border-top: 1px dashed rgba(0,0,0,0.1);
             font-size: 0.85rem;
-            color: #6B7280;
+            margin-top: 0.5rem;
+            color: #666;
+            border-top: 1px dashed #ddd;
+            padding-top: 0.5rem;
         }
-        .active-translation .translation {
+        .active .translation {
             display: block;
         }
-        .card-hover {
-            transition: all 0.3s ease;
+        .rule-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
-        .card-hover:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        .rule-card:hover {
+            border-color: #D4A373;
+            background-color: #FFF9F2;
+            transform: scale(1.02);
         }
     </style>
-    <!-- Chosen Palette: Coffee & Cream (Warm Neutrals) -->
-    <!-- Application Structure Plan:
-         1. Header: Goal setting & "Suit vs T-shirt" concept visualization.
-         2. Theory (Chart): "Social Distance vs Speech Style" line chart to visually explain WHEN to use casual speech.
-         3. Grammar Lab: Interactive "Casualize" tool where users click to transform polite sentences to casual rules.
-         4. Vocab Cards: Flip/Interactive cards for the specific Onomatopoeia & Idiom.
-         5. Simulation Room: Chat-style interface for the Roleplays. Users click bubbles to reveal translations.
-         6. Constructor: Input form for the "Fill in the blank" practice, generating a custom script.
-         Why: Breaks the linear slide format into a "Learn -> Visualize -> Practice -> Create" flow, encouraging active participation.
-    -->
-    <!-- Visualization & Content Choices:
-         1. Theory Chart: Chart.js Line Chart. Goal: Inform/Context. Shows Politeness level dropping as Intimacy increases. Justification: Visualizes the abstract concept of "Distance" mentioned in the analogy.
-         2. Grammar Toggles: JS Text Replacement. Goal: Change/Compare. Users actively click to see the grammar change, reinforcing the rule.
-         3. Chat Interface: HTML/Tailwind. Goal: Inform/Context. Simulates real messaging apps for the "Lunch" and "Weekend" scenarios.
-         4. Input Form: HTML Inputs + JS String Template. Goal: Creation. Allows the user to personalize the learning immediately.
-    -->
-    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="bg-[#FDFBF7]">
 
-    <!-- Navigation -->
-    <nav class="bg-white shadow-sm sticky top-0 z-50">
-        <div class="max-w-6xl mx-auto px-4 py-3 flex justify-between items-center">
-            <h1 class="text-xl font-bold text-[#D4A373]">🗣️ Casual Japanese Lab</h1>
-            <div class="space-x-4 text-sm font-medium">
-                <button onclick="scrollToSection('theory')" class="hover:text-[#D4A373] transition">Theory</button>
-                <button onclick="scrollToSection('grammar')" class="hover:text-[#D4A373] transition">Rules</button>
-                <button onclick="scrollToSection('vocab')" class="hover:text-[#D4A373] transition">Vocab</button>
-                <button onclick="scrollToSection('roleplay')" class="hover:text-[#D4A373] transition">Practice</button>
+    <!-- Header -->
+    <nav class="bg-white/80 backdrop-blur-md sticky top-0 z-50 border-b border-[#E5E7EB]">
+        <div class="max-w-6xl mx-auto px-6 py-4 flex justify-between items-center">
+            <span class="text-xl font-bold text-[#52796F]">Casual Japanese Lab</span>
+            <div class="flex gap-4 md:gap-8 text-xs md:text-sm">
+                <a href="#theory" class="font-medium hover:text-[#D4A373]">理論 / Theory</a>
+                <a href="#rules" class="font-medium hover:text-[#D4A373]">ルール / Rules</a>
+                <a href="#vocab" class="font-medium hover:text-[#D4A373]">オノマトペ / Vocab</a>
+                <a href="#practice" class="font-medium hover:text-[#D4A373]">練習 / Practice</a>
             </div>
         </div>
     </nav>
 
-    <!-- Hero Section -->
-    <header class="bg-[#F3EFE0] py-12 px-4">
-        <div class="max-w-4xl mx-auto text-center">
-            <span class="bg-[#D4A373] text-white px-3 py-1 rounded-full text-sm font-bold mb-4 inline-block">For Upper-Intermediate</span>
-            <h2 class="text-4xl md:text-5xl font-bold mb-6 text-[#4A4A4A]">友達と「自然」に話そう。<br><span class="text-2xl mt-2 block font-normal text-gray-600">Mastering Casual Speech</span></h2>
-            <p class="text-lg mb-8 max-w-2xl mx-auto text-gray-700">
+    <main class="max-w-6xl mx-auto px-6 py-12 space-y-24">
+
+        <!-- Section: Intro -->
+        <header class="text-center space-y-6">
+            <div class="inline-block px-4 py-1 rounded-full bg-[#E9EDC9] text-[#52796F] text-xs font-bold tracking-widest uppercase">
+                Lesson: Casual Conversations
+            </div>
+            <h1 class="text-4xl md:text-5xl font-extrabold text-[#4A4A4A]">
+                友達と「自然」に話そう
+            </h1>
+            <p class="text-sm text-[#52796F] font-bold">Speak Naturally with Friends</p>
+            <p class="text-lg text-gray-600 max-w-2xl mx-auto leading-relaxed">
                 敬語は「スーツ」👔、カジュアルは「Tシャツ」👕。<br>
-                ピクニックにスーツで行きますか？今日は、心の距離を縮めるための「Tシャツの着こなし」を学びます。
+                仲良くなるための「言葉の着こなし」をマスターしましょう。<br>
+                <span class="text-sm text-gray-400 italic block mt-2">
+                    Keigo is a "suit" 👔, Casual is a "T-shirt" 👕. Let's master how to "wear" words to get closer to people.
+                </span>
             </p>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-left max-w-3xl mx-auto">
-                <div class="bg-white p-4 rounded-lg shadow-sm border-l-4 border-[#D4A373]">
-                    <h3 class="font-bold text-lg mb-1">🎯 Goal</h3>
-                    <p class="text-sm text-gray-600">Friends & Colleagues: Speak naturally and happily.</p>
-                </div>
-                <div class="bg-white p-4 rounded-lg shadow-sm border-l-4 border-[#52796F]">
-                    <h3 class="font-bold text-lg mb-1">🔑 Key</h3>
-                    <p class="text-sm text-gray-600">Drop "Desu/Masu". Use "Waku-waku" & "Me ga nai".</p>
-                </div>
-                <div class="bg-white p-4 rounded-lg shadow-sm border-l-4 border-[#E76F51]">
-                    <h3 class="font-bold text-lg mb-1">🚀 Action</h3>
-                    <p class="text-sm text-gray-600">Roleplay lunch invites & weekend plans.</p>
-                </div>
-            </div>
-        </div>
-    </header>
+        </header>
 
-    <main class="flex-grow max-w-6xl mx-auto px-4 py-8 space-y-16 w-full">
-
-        <!-- SECTION 1: THEORY & CONTEXT (Chart) -->
-        <section id="theory" class="scroll-mt-24">
-            <div class="mb-6">
-                <h3 class="text-2xl font-bold text-[#4A4A4A] mb-2 border-b-2 border-[#D4A373] inline-block pb-1">1. The "Distance" Theory</h3>
-                <p class="text-gray-600 mt-2">
-                    なぜカジュアルな話し方が必要なのですか？それは「心理的な距離」と関係しています。<br>
-                    相手との距離が近くなるほど、言葉の丁寧さは下がります。ずっと丁寧語（スーツ）だと、壁を感じさせてしまいます。<br>
-                    以下のグラフで、関係性と丁寧さのバランスを確認しましょう。
+        <!-- Section 1: Theory (Chart) -->
+        <section id="theory" class="space-y-8">
+            <div class="bg-white p-8 rounded-3xl shadow-sm border border-[#F1F1F1]">
+                <h2 class="text-2xl font-bold mb-1 flex items-center gap-2">
+                    <span class="w-8 h-8 rounded-lg bg-[#D4A373] text-white flex items-center justify-center text-sm">1</span>
+                    心理的距離と話し方
+                </h2>
+                <p class="text-sm text-[#D4A373] font-bold mb-4">Psychological Distance & Speech Styles</p>
+                <p class="text-gray-600 mb-8 leading-relaxed">
+                    相手との関係性が深まるほど、丁寧さは下がります。ずっと丁寧すぎると、かえって「壁」を感じさせてしまうことがあります。<br>
+                    <span class="text-sm text-gray-400 italic">As your relationship deepens, politeness decreases. Being too polite can sometimes create an invisible "wall" between you and others.</span>
                 </p>
-            </div>
-            
-            <div class="bg-white p-6 rounded-xl shadow-md">
                 <div class="chart-container">
-                    <canvas id="distanceChart"></canvas>
-                </div>
-                <div class="mt-4 text-center text-sm text-gray-500">
-                    <p>💡 Tip: 親しい同僚(Close Colleague)や友人(Friend)には、徐々にカジュアルに切り替えましょう。</p>
+                    <canvas id="styleChart"></canvas>
                 </div>
             </div>
         </section>
 
-        <!-- SECTION 2: GRAMMAR RULES -->
-        <section id="grammar" class="scroll-mt-24">
-            <div class="mb-6">
-                <h3 class="text-2xl font-bold text-[#4A4A4A] mb-2 border-b-2 border-[#52796F] inline-block pb-1">2. Short Cut Rules</h3>
-                <p class="text-gray-600 mt-2">
-                    教科書の日本語「〜ています」は卒業です！<br>
-                    ネイティブスピーカーは音を短くします。以下のカードをクリックして、どのように音が変化するか確認してください。
-                </p>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <!-- Rule 1 -->
-                <div class="bg-white p-6 rounded-xl shadow-md card-hover cursor-pointer group" onclick="toggleCard(this)">
-                    <div class="text-center">
-                        <span class="text-3xl mb-2 block">✂️</span>
-                        <h4 class="font-bold text-lg mb-4 text-[#52796F]">Drop the "i"</h4>
-                        <div class="bg-gray-100 p-3 rounded mb-2 transition-colors group-hover:bg-[#F3EFE0]">
-                            <p class="text-sm text-gray-500 mb-1">Formal</p>
-                            <p class="font-bold text-lg">〜ている</p>
-                            <p class="text-sm text-gray-400">Teiru</p>
-                        </div>
-                        <div class="hidden-content hidden">
-                            <div class="text-2xl text-[#D4A373] font-bold my-2">⬇</div>
-                            <div class="bg-[#FFF4E6] p-3 rounded border border-[#D4A373]">
-                                <p class="text-sm text-[#D4A373] mb-1">Casual</p>
-                                <p class="font-bold text-lg">〜てる</p>
-                                <p class="text-sm text-gray-500">Teru</p>
-                                <p class="text-xs mt-2 text-gray-500">Ex: 食べてる (Eating)</p>
-                            </div>
-                        </div>
-                        <p class="text-xs text-center mt-4 text-gray-400">Click to reveal</p>
+        <!-- Section 2: Grammar Rules (Short Cuts) -->
+        <section id="rules" class="space-y-8">
+            <h2 class="text-2xl font-bold mb-1 flex items-center gap-2">
+                <span class="w-8 h-8 rounded-lg bg-[#52796F] text-white flex items-center justify-center text-sm">2</span>
+                短縮のルール
+            </h2>
+            <p class="text-sm text-[#52796F] font-bold">The Rules of Contractions (Short Cuts)</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+                <!-- Row 1 -->
+                <div class="rule-card bg-white p-6 rounded-2xl border-2 border-transparent shadow-sm cursor-pointer" onclick="toggleRule(this)">
+                    <div class="flex flex-col items-center text-center">
+                        <span class="text-2xl mb-2">✂️</span>
+                        <h3 class="font-bold text-[#52796F]">〜ている → 〜てる</h3>
+                        <p class="text-[10px] text-gray-400 mt-1 italic">Dropping "i" in continuous form</p>
+                        <div class="mt-4 p-3 bg-gray-50 rounded-lg w-full text-sm">食べている → <span class="font-bold text-[#D4A373]">食べてる</span></div>
                     </div>
                 </div>
-
-                <!-- Rule 2 -->
-                <div class="bg-white p-6 rounded-xl shadow-md card-hover cursor-pointer group" onclick="toggleCard(this)">
-                    <div class="text-center">
-                        <span class="text-3xl mb-2 block">🙅‍♀️</span>
-                        <h4 class="font-bold text-lg mb-4 text-[#52796F]">Not "Dewanai"</h4>
-                        <div class="bg-gray-100 p-3 rounded mb-2 transition-colors group-hover:bg-[#F3EFE0]">
-                            <p class="text-sm text-gray-500 mb-1">Formal</p>
-                            <p class="font-bold text-lg">〜ではない</p>
-                            <p class="text-sm text-gray-400">Dewanai</p>
-                        </div>
-                        <div class="hidden-content hidden">
-                            <div class="text-2xl text-[#D4A373] font-bold my-2">⬇</div>
-                            <div class="bg-[#FFF4E6] p-3 rounded border border-[#D4A373]">
-                                <p class="text-sm text-[#D4A373] mb-1">Casual</p>
-                                <p class="font-bold text-lg">〜じゃない</p>
-                                <p class="text-sm text-gray-500">Janai</p>
-                                <p class="text-xs mt-2 text-gray-500">Ex: 好きじゃない (Don't like)</p>
-                            </div>
-                        </div>
-                        <p class="text-xs text-center mt-4 text-gray-400">Click to reveal</p>
+                <div class="rule-card bg-white p-6 rounded-2xl border-2 border-transparent shadow-sm cursor-pointer" onclick="toggleRule(this)">
+                    <div class="flex flex-col items-center text-center">
+                        <span class="text-2xl mb-2">🚫</span>
+                        <h3 class="font-bold text-[#52796F]">ではない → じゃない</h3>
+                        <p class="text-[10px] text-gray-400 mt-1 italic">Shortening "dewa" to "ja"</p>
+                        <div class="mt-4 p-3 bg-gray-50 rounded-lg w-full text-sm">好きではない → <span class="font-bold text-[#D4A373]">好きじゃない</span></div>
                     </div>
                 </div>
-
-                <!-- Rule 3 -->
-                <div class="bg-white p-6 rounded-xl shadow-md card-hover cursor-pointer group" onclick="toggleCard(this)">
-                    <div class="text-center">
-                        <span class="text-3xl mb-2 block">🤝</span>
-                        <h4 class="font-bold text-lg mb-4 text-[#52796F]">Emphasis/Confirm</h4>
-                        <div class="bg-gray-100 p-3 rounded mb-2 transition-colors group-hover:bg-[#F3EFE0]">
-                            <p class="text-sm text-gray-500 mb-1">Formal</p>
-                            <p class="font-bold text-lg">〜ですね</p>
-                            <p class="text-sm text-gray-400">Desu ne</p>
-                        </div>
-                        <div class="hidden-content hidden">
-                            <div class="text-2xl text-[#D4A373] font-bold my-2">⬇</div>
-                            <div class="bg-[#FFF4E6] p-3 rounded border border-[#D4A373]">
-                                <p class="text-sm text-[#D4A373] mb-1">Casual</p>
-                                <p class="font-bold text-lg">〜だね / 〜じゃん</p>
-                                <p class="text-sm text-gray-500">Dane / Jan</p>
-                                <p class="text-xs mt-2 text-gray-500">Ex: いいじゃん！ (That's good!)</p>
-                            </div>
-                        </div>
-                        <p class="text-xs text-center mt-4 text-gray-400">Click to reveal</p>
+                <div class="rule-card bg-white p-6 rounded-2xl border-2 border-transparent shadow-sm cursor-pointer" onclick="toggleRule(this)">
+                    <div class="flex flex-col items-center text-center">
+                        <span class="text-2xl mb-2">💡</span>
+                        <h3 class="font-bold text-[#52796F]">〜ですね → 〜じゃん</h3>
+                        <p class="text-[10px] text-gray-400 mt-1 italic">Turning confirmation into casual emphasis</p>
+                        <div class="mt-4 p-3 bg-gray-50 rounded-lg w-full text-sm">いいですね → <span class="font-bold text-[#D4A373]">いいじゃん！</span></div>
+                    </div>
+                </div>
+                <!-- Row 2 -->
+                <div class="rule-card bg-white p-6 rounded-2xl border-2 border-transparent shadow-sm cursor-pointer" onclick="toggleRule(this)">
+                    <div class="flex flex-col items-center text-center">
+                        <span class="text-2xl mb-2">🏃</span>
+                        <h3 class="font-bold text-[#52796F]">〜ければ → 〜きゃ</h3>
+                        <p class="text-[10px] text-gray-400 mt-1 italic">Shortening "must / if" conditionals</p>
+                        <div class="mt-4 p-3 bg-gray-50 rounded-lg w-full text-sm">行かなければ → <span class="font-bold text-[#D4A373]">行かなきゃ</span></div>
+                    </div>
+                </div>
+                <div class="rule-card bg-white p-6 rounded-2xl border-2 border-transparent shadow-sm cursor-pointer" onclick="toggleRule(this)">
+                    <div class="flex flex-col items-center text-center">
+                        <span class="text-2xl mb-2">📦</span>
+                        <h3 class="font-bold text-[#52796F]">〜てしまう → 〜ちゃう</h3>
+                        <p class="text-[10px] text-gray-400 mt-1 italic">Expressing completion or regret</p>
+                        <div class="mt-4 p-3 bg-gray-50 rounded-lg w-full text-sm">忘れてしまう → <span class="font-bold text-[#D4A373]">忘れちゃう</span></div>
+                    </div>
+                </div>
+                <div class="rule-card bg-white p-6 rounded-2xl border-2 border-transparent shadow-sm cursor-pointer" onclick="toggleRule(this)">
+                    <div class="flex flex-col items-center text-center">
+                        <span class="text-2xl mb-2">👂</span>
+                        <h3 class="font-bold text-[#52796F]">〜という → 〜って</h3>
+                        <p class="text-[10px] text-gray-400 mt-1 italic">Shortening the quotation marker</p>
+                        <div class="mt-4 p-3 bg-gray-50 rounded-lg w-full text-sm">田中さんという人 → <span class="font-bold text-[#D4A373]">田中さんって人</span></div>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- SECTION 3: VOCABULARY SPICE -->
-        <section id="vocab" class="scroll-mt-24">
-            <div class="mb-6">
-                <h3 class="text-2xl font-bold text-[#4A4A4A] mb-2 border-b-2 border-[#E76F51] inline-block pb-1">3. Emotional Spice</h3>
-                <p class="text-gray-600 mt-2">
-                    感情を豊かに伝えるための「オノマトペ」と「慣用句」です。<br>
-                    この2つを使うだけで、会話が一気に生き生きとします。
-                </p>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-                <!-- Vocab 1 -->
-                <div class="bg-gradient-to-br from-[#FFF4E6] to-white p-6 rounded-xl border border-[#D4A373] flex flex-col items-center text-center">
-                    <span class="text-5xl mb-3">✨</span>
-                    <h4 class="text-3xl font-bold text-[#D4A373] mb-2">ワクワク</h4>
-                    <p class="text-sm text-gray-500 mb-4 font-mono">Waku-waku</p>
-                    <div class="bg-white bg-opacity-60 p-4 rounded w-full">
-                        <p class="font-bold text-gray-700">意味 (Meaning)</p>
-                        <p class="text-gray-600 mt-1">楽しみで心が弾む様子</p>
-                        <p class="text-sm text-[#E76F51] mt-1 font-medium">"Excited / Looking forward to"</p>
+        <!-- Section 3: Emotional Spices (Vocab) -->
+        <section id="vocab" class="space-y-8">
+            <h2 class="text-2xl font-bold mb-1 flex items-center gap-2">
+                <span class="w-8 h-8 rounded-lg bg-[#E76F51] text-white flex items-center justify-center text-sm">3</span>
+                感情を乗せる
+            </h2>
+            <p class="text-sm text-[#E76F51] font-bold">Adding Feelings (Emotional Spices)</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="bg-white p-6 rounded-3xl shadow-sm border border-gray-100 flex gap-4 items-start">
+                    <div class="text-3xl">✨</div>
+                    <div>
+                        <h3 class="font-bold text-[#D4A373]">ワクワク</h3>
+                        <p class="text-sm text-gray-600">楽しみで心が弾む様子。</p>
+                        <p class="text-[10px] text-gray-400 mt-1 italic">"Excited / Looking forward to"</p>
                     </div>
                 </div>
-
-                <!-- Vocab 2 -->
-                <div class="bg-gradient-to-br from-[#F0FDF4] to-white p-6 rounded-xl border border-[#52796F] flex flex-col items-center text-center">
-                    <span class="text-5xl mb-3">😍</span>
-                    <h4 class="text-3xl font-bold text-[#52796F] mb-2">目がない</h4>
-                    <p class="text-sm text-gray-500 mb-4 font-mono">Me ga nai</p>
-                    <div class="bg-white bg-opacity-60 p-4 rounded w-full">
-                        <p class="font-bold text-gray-700">意味 (Meaning)</p>
-                        <p class="text-gray-600 mt-1">それが大好きでたまらない</p>
-                        <p class="text-sm text-[#E76F51] mt-1 font-medium">"Have a weakness for / Love something"</p>
+                <div class="bg-white p-6 rounded-3xl shadow-sm border border-gray-100 flex gap-4 items-start">
+                    <div class="text-3xl">👀</div>
+                    <div>
+                        <h3 class="font-bold text-[#52796F]">目がない</h3>
+                        <p class="text-sm text-gray-600">大好きでたまらない。</p>
+                        <p class="text-[10px] text-gray-400 mt-1 italic">"Have a weakness for / Love it"</p>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-3xl shadow-sm border border-gray-100 flex gap-4 items-start">
+                    <div class="text-3xl">💦</div>
+                    <div>
+                        <h3 class="font-bold text-[#E76F51]">バタバタ</h3>
+                        <p class="text-sm text-gray-600">忙しくて落ち着かない。</p>
+                        <p class="text-[10px] text-gray-400 mt-1 italic">"Hectic / Busy doing many things"</p>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-3xl shadow-sm border border-gray-100 flex gap-4 items-start">
+                    <div class="text-3xl">🤤</div>
+                    <div>
+                        <h3 class="font-bold text-[#D4A373]">ペコペコ</h3>
+                        <p class="text-sm text-gray-600">お腹がとても空いた時。</p>
+                        <p class="text-[10px] text-gray-400 mt-1 italic">"Starving / Very hungry"</p>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-3xl shadow-sm border border-gray-100 flex gap-4 items-start">
+                    <div class="text-3xl">💖</div>
+                    <div>
+                        <h3 class="font-bold text-[#52796F]">ズキュン</h3>
+                        <p class="text-sm text-gray-600">心がときめいた瞬間。</p>
+                        <p class="text-[10px] text-gray-400 mt-1 italic">"Heart-struck / Sudden infatuation"</p>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-3xl shadow-sm border border-gray-100 flex gap-4 items-start">
+                    <div class="text-3xl">💥</div>
+                    <div>
+                        <h3 class="font-bold text-[#E76F51]">ムカムカ</h3>
+                        <p class="text-sm text-gray-600">怒りや不快感がある時。</p>
+                        <p class="text-[10px] text-gray-400 mt-1 italic">"Irritated / Feeling nauseous or angry"</p>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- SECTION 4: ROLEPLAY SIMULATION -->
-        <section id="roleplay" class="scroll-mt-24">
-            <div class="mb-6">
-                <h3 class="text-2xl font-bold text-[#4A4A4A] mb-2 border-b-2 border-[#D4A373] inline-block pb-1">4. Roleplay Practice</h3>
-                <p class="text-gray-600 mt-2">
-                    実際の場面をシミュレーションしましょう。吹き出しをクリックすると、英語の翻訳が表示されます。<br>
-                    あなたは <strong>B (右側)</strong> です。
-                </p>
-            </div>
-
-            <!-- Tab Navigation -->
-            <div class="flex space-x-2 mb-4 border-b">
-                <button onclick="switchScene('scene1')" id="tab-scene1" class="px-4 py-2 font-medium text-[#D4A373] border-b-2 border-[#D4A373] bg-white rounded-t-lg">Scene 1: Lunch</button>
-                <button onclick="switchScene('scene2')" id="tab-scene2" class="px-4 py-2 font-medium text-gray-500 hover:text-[#D4A373] bg-gray-50 rounded-t-lg">Scene 2: Weekend</button>
-            </div>
-
-            <!-- Scene 1 -->
-            <div id="scene1" class="bg-white border rounded-lg p-6 shadow-inner min-h-[400px]">
-                <div class="bg-[#FDFBF7] p-3 rounded mb-6 border-l-4 border-yellow-400">
-                    <h4 class="font-bold text-gray-700 flex items-center gap-2">
-                        <span>🏢</span> Situation: Lunch Invitation
-                    </h4>
-                    <p class="text-sm text-gray-600">Lunch break. Inviting a close colleague.</p>
+        <!-- Section 4: Practice (Chat UI) -->
+        <section id="practice" class="space-y-8">
+            <h2 class="text-2xl font-bold mb-1 flex items-center gap-2">
+                <span class="w-8 h-8 rounded-lg bg-[#2A9D8F] text-white flex items-center justify-center text-sm">4</span>
+                会話練習
+            </h2>
+            <p class="text-sm text-[#2A9D8F] font-bold">Conversation Practice (Roleplay)</p>
+            <p class="text-gray-600">吹き出しをクリックして翻訳を確認してください。<br><span class="text-sm italic">Click the bubbles to see English translations.</span></p>
+            
+            <div class="bg-gray-100 p-6 md:p-12 rounded-[2.5rem] shadow-inner space-y-6">
+                <div class="bg-white px-6 py-3 rounded-full shadow-sm w-fit mx-auto mb-8 text-sm font-bold text-gray-500">
+                    🏢 場面：ランチの誘い / Situation: Inviting for lunch
                 </div>
-
                 <div class="space-y-4 max-w-2xl mx-auto">
-                    <!-- A -->
                     <div class="flex justify-start">
-                        <div class="bg-gray-100 text-gray-800 chat-bubble" onclick="toggleTranslation(this)">
-                            <div class="font-bold text-xs text-gray-500 mb-1">Colleague A</div>
-                            <p>ねえ、今日のランチどうする？駅前に新しいカフェができたんだって。</p>
-                            <p class="translation">Hey, what are you doing for lunch today? I heard a new cafe opened in front of the station.</p>
+                        <div class="chat-bubble bg-white text-gray-800 rounded-bl-none shadow-sm" onclick="this.classList.toggle('active')">
+                            <p class="text-xs font-bold text-gray-400 mb-1">同僚A / Colleague A</p>
+                            <p>ねえ、お腹<strong>ペコペコ</strong>じゃない？駅前のカフェ行こうよ！</p>
+                            <p class="translation">"Hey, aren't you starving? Let's go to the cafe in front of the station!"</p>
                         </div>
                     </div>
-                    <!-- B -->
                     <div class="flex justify-end">
-                        <div class="bg-[#D4A373] text-white chat-bubble" onclick="toggleTranslation(this)">
-                            <div class="font-bold text-xs text-white/70 mb-1 text-right">You (B)</div>
-                            <p>あ、あそこ？私も<strong>ワクワク</strong>してたんだ！</p>
-                            <p class="translation text-white/90 border-white/30">Oh, that place? I was excited about it too!</p>
-                        </div>
-                    </div>
-                    <!-- A -->
-                    <div class="flex justify-start">
-                        <div class="bg-gray-100 text-gray-800 chat-bubble" onclick="toggleTranslation(this)">
-                            <div class="font-bold text-xs text-gray-500 mb-1">Colleague A</div>
-                            <p>パンケーキに<strong>目がない</strong>もんね。行ってみる？</p>
-                            <p class="translation">You have a weakness for pancakes, right? Shall we go?</p>
-                        </div>
-                    </div>
-                     <!-- B -->
-                    <div class="flex justify-end">
-                        <div class="bg-[#D4A373] text-white chat-bubble" onclick="toggleTranslation(this)">
-                            <div class="font-bold text-xs text-white/70 mb-1 text-right">You (B)</div>
-                            <p>行く行く！楽しみ！</p>
-                            <p class="translation text-white/90 border-white/30">I'll go, I'll go! Can't wait!</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Scene 2 (Hidden by default) -->
-            <div id="scene2" class="hidden bg-white border rounded-lg p-6 shadow-inner min-h-[400px]">
-                <div class="bg-[#FDFBF7] p-3 rounded mb-6 border-l-4 border-indigo-400">
-                    <h4 class="font-bold text-gray-700 flex items-center gap-2">
-                        <span>📞</span> Situation: Weekend Plans
-                    </h4>
-                    <p class="text-sm text-gray-600">Friday night. Talking to a friend about tomorrow's plans on the phone.</p>
-                </div>
-
-                <div class="space-y-4 max-w-2xl mx-auto">
-                    <!-- A -->
-                    <div class="flex justify-start">
-                        <div class="bg-gray-100 text-gray-800 chat-bubble" onclick="toggleTranslation(this)">
-                            <div class="font-bold text-xs text-gray-500 mb-1">Friend A</div>
-                            <p>明日、何か予定ある？</p>
-                            <p class="translation">Do you have any plans tomorrow?</p>
-                        </div>
-                    </div>
-                    <!-- B -->
-                    <div class="flex justify-end">
-                        <div class="bg-[#D4A373] text-white chat-bubble" onclick="toggleTranslation(this)">
-                            <div class="font-bold text-xs text-white/70 mb-1 text-right">You (B)</div>
-                            <p>（場所）に行こうと思ってるんだ。〇〇は（食べ物）に<strong>目がない</strong>でしょ？一緒に行かない？</p>
-                            <p class="translation text-white/90 border-white/30">I'm thinking of going to (Place). You have a weakness for (Food), right? Wanna go together?</p>
-                        </div>
-                    </div>
-                    <!-- A -->
-                    <div class="flex justify-start">
-                        <div class="bg-gray-100 text-gray-800 chat-bubble" onclick="toggleTranslation(this)">
-                            <div class="font-bold text-xs text-gray-500 mb-1">Friend A</div>
-                            <p>いいよ！あそこ、私もずっと（　　）してたんだ！</p>
-                            <p class="translation">Sure! I've been (excited/wondering) about that place for a long time too!</p>
+                        <div class="chat-bubble bg-[#D4A373] text-white rounded-br-none shadow-sm" onclick="this.classList.toggle('active')">
+                            <p class="text-xs font-bold text-white/70 mb-1 text-right">あなた / You</p>
+                            <p>あ、あそこ？私も行きたくて<strong>ワクワク</strong>してたんだ！</p>
+                            <p class="translation text-white/80 border-white/20">"Oh, there? I've been excited to go there too!"</p>
                         </div>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- SECTION 5: BUILD YOUR OWN (Practice) -->
-        <section class="bg-white rounded-xl shadow-lg p-6 md:p-8 border-t-4 border-[#52796F]">
-            <div class="text-center mb-8">
-                <h3 class="text-2xl font-bold text-[#4A4A4A]">5. Make It Yours! (作文練習)</h3>
-                <p class="text-gray-600 mt-2">
-                    自分の状況に合わせて、シーン２の会話を完成させましょう。<br>
-                    空欄を埋めて「Generate」を押すと、あなただけのスクリプトが完成します。
-                </p>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
-                <div class="space-y-4">
-                    <div>
-                        <label class="block text-sm font-bold text-gray-700 mb-1">1. 行きたい場所 (Place)</label>
-                        <input type="text" id="input-place" placeholder="Ex: 新宿の映画館" class="w-full p-3 border rounded focus:ring-2 focus:ring-[#D4A373] focus:outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-sm font-bold text-gray-700 mb-1">2. 友達が好きなもの (Friend's weakness)</label>
-                        <input type="text" id="input-love" placeholder="Ex: アクション映画" class="w-full p-3 border rounded focus:ring-2 focus:ring-[#D4A373] focus:outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-sm font-bold text-gray-700 mb-1">3. 気持ち (Emotion)</label>
-                        <select id="input-emotion" class="w-full p-3 border rounded focus:ring-2 focus:ring-[#D4A373] focus:outline-none">
-                            <option value="ワクワク">ワクワク (Excited)</option>
-                            <option value="ドキドキ">ドキドキ (Nervous/Excited)</option>
-                            <option value="気になって">気になって (Curious about)</option>
-                        </select>
-                    </div>
-                    <button onclick="generateScript()" class="w-full bg-[#52796F] text-white font-bold py-3 rounded-lg hover:bg-[#3e5c54] transition shadow-md">
-                        ✨ Generate Dialogue
-                    </button>
+        <!-- Section 5: Workshop -->
+        <section class="bg-[#F3EFE0] p-8 md:p-12 rounded-[2.5rem] border border-[#E9E4D0]">
+            <div class="max-w-3xl mx-auto space-y-8">
+                <div class="text-center">
+                    <h2 class="text-2xl font-bold">作文ワークショップ</h2>
+                    <p class="text-sm text-[#52796F] font-bold">Script Creation Workshop</p>
+                    <p class="text-gray-600 mt-2">学んだ「スパイス」を使って、自然な会話を作ろう。<br><span class="text-sm italic">Use the "spices" you learned to create a natural conversation.</span></p>
                 </div>
-
-                <div class="bg-[#F3EFE0] p-6 rounded-lg relative">
-                    <h4 class="text-gray-500 font-bold mb-4 text-sm uppercase tracking-wider">Your Script</h4>
-                    <div id="output-script" class="space-y-4 text-gray-800">
-                        <p class="italic text-gray-400 text-center mt-10">Fill in the form to see your conversation here...</p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-bold mb-1">1. あなたの好きなもの / Something you like</label>
+                            <input type="text" id="fav-item" placeholder="例：ラーメン、猫、映画" class="w-full p-3 rounded-xl border-none shadow-sm focus:ring-2 focus:ring-[#D4A373]">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold mb-1">2. 今の気分を選んでね / Choose your mood</label>
+                            <select id="emotion-select" class="w-full p-3 rounded-xl border-none shadow-sm focus:ring-2 focus:ring-[#D4A373]">
+                                <option value="ワクワク">ワクワク (Excited)</option>
+                                <option value="ペコペコ">ペコペコ (Starving)</option>
+                                <option value="バタバタ">バタバタ (Busy)</option>
+                                <option value="ズキュン">ズキュン (Struck)</option>
+                                <option value="ムカムカ">ムカムカ (Irritated)</option>
+                            </select>
+                        </div>
+                        <button onclick="buildScript()" class="w-full py-4 bg-[#52796F] text-white rounded-xl font-bold shadow-lg hover:bg-[#3E5C54] transition">
+                            スクリプトを生成 / Generate Script
+                        </button>
+                    </div>
+                    <div id="result-box" class="bg-white p-6 rounded-2xl border-2 border-dashed border-[#D4A373] text-sm text-gray-400 flex flex-col items-center justify-center min-h-[200px]">
+                        情報を入力してボタンを押してください<br>
+                        <span class="italic">Please enter info and press the button.</span>
                     </div>
                 </div>
             </div>
@@ -409,165 +297,140 @@
 
     </main>
 
-    <footer class="bg-[#4A4A4A] text-white py-8 mt-12 text-center">
-        <div class="max-w-4xl mx-auto px-4">
-            <h4 class="font-bold text-lg mb-2">Review: T-shirt vs Suit</h4>
-            <p class="text-sm text-gray-300 mb-4">
-                Remember, casual speech is like wearing a T-shirt. It's comfortable and brings you closer.<br>
-                Use "Waku-waku" and "Me ga nai" to show your personality!
-            </p>
-            <p class="text-xs text-gray-500">© 2024 Casual Japanese Lab</p>
-        </div>
+    <footer class="bg-[#4A4A4A] text-white py-12 text-center mt-24">
+        <p class="text-sm opacity-60">© 2024 Casual Japanese Learning Lab</p>
     </footer>
 
     <script>
-        // --- 1. Navigation Logic ---
-        function scrollToSection(id) {
-            document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
-        }
-
-        // --- 2. Card Toggle Logic (Grammar) ---
-        function toggleCard(element) {
-            const hiddenContent = element.querySelector('.hidden-content');
-            const hintText = element.querySelector('.text-xs.text-center');
-            
-            if (hiddenContent.classList.contains('hidden')) {
-                hiddenContent.classList.remove('hidden');
-                hiddenContent.classList.add('block', 'animate-fade-in');
-                hintText.textContent = "Click to hide";
-                element.classList.add('ring-2', 'ring-[#D4A373]');
-            } else {
-                hiddenContent.classList.add('hidden');
-                hiddenContent.classList.remove('block');
-                hintText.textContent = "Click to reveal";
-                element.classList.remove('ring-2', 'ring-[#D4A373]');
-            }
-        }
-
-        // --- 3. Scene Switching Logic ---
-        function switchScene(sceneId) {
-            // Hide all scenes
-            document.getElementById('scene1').classList.add('hidden');
-            document.getElementById('scene2').classList.add('hidden');
-            
-            // Reset tab styles
-            document.getElementById('tab-scene1').classList.remove('border-b-2', 'border-[#D4A373]', 'bg-white', 'text-[#D4A373]');
-            document.getElementById('tab-scene1').classList.add('text-gray-500', 'bg-gray-50');
-            
-            document.getElementById('tab-scene2').classList.remove('border-b-2', 'border-[#D4A373]', 'bg-white', 'text-[#D4A373]');
-            document.getElementById('tab-scene2').classList.add('text-gray-500', 'bg-gray-50');
-
-            // Show selected scene and style tab
-            document.getElementById(sceneId).classList.remove('hidden');
-            const activeTab = document.getElementById('tab-' + sceneId);
-            activeTab.classList.remove('text-gray-500', 'bg-gray-50');
-            activeTab.classList.add('border-b-2', 'border-[#D4A373]', 'bg-white', 'text-[#D4A373]');
-        }
-
-        // --- 4. Chat Translation Toggle ---
-        function toggleTranslation(element) {
-            element.classList.toggle('active-translation');
-        }
-
-        // --- 5. Script Generator Logic ---
-        function generateScript() {
-            const place = document.getElementById('input-place').value || "あのカフェ";
-            const love = document.getElementById('input-love').value || "甘いもの";
-            const emotion = document.getElementById('input-emotion').value;
-
-            const scriptHTML = `
-                <div class="mb-3">
-                    <span class="font-bold text-xs text-gray-500 block">Friend A</span>
-                    <p class="bg-white p-2 rounded border inline-block">明日、何か予定ある？</p>
-                </div>
-                <div class="mb-3 text-right">
-                    <span class="font-bold text-xs text-[#D4A373] block">You (B)</span>
-                    <p class="bg-[#FFF4E6] p-2 rounded border border-[#D4A373] inline-block text-left">
-                        <span class="font-bold text-[#E76F51]">${place}</span>に行こうと思ってるんだ。<br>
-                        〇〇は<span class="font-bold text-[#E76F51]">${love}</span>に<strong>目がない</strong>でしょ？<br>
-                        一緒に行かない？
-                    </p>
-                </div>
-                <div class="mb-3">
-                    <span class="font-bold text-xs text-gray-500 block">Friend A</span>
-                    <p class="bg-white p-2 rounded border inline-block">
-                        いいよ！あそこ、私もずっと<span class="font-bold text-[#52796F]">${emotion}</span>してたんだ！
-                    </p>
-                </div>
-            `;
-            
-            const outputDiv = document.getElementById('output-script');
-            outputDiv.innerHTML = scriptHTML;
-            outputDiv.classList.add('animate-pulse');
-            setTimeout(() => outputDiv.classList.remove('animate-pulse'), 500);
-        }
-
-        // --- 6. Chart.js Implementation (Social Distance Theory) ---
-        document.addEventListener('DOMContentLoaded', function() {
-            const ctx = document.getElementById('distanceChart').getContext('2d');
-            
-            new Chart(ctx, {
-                type: 'line',
-                data: {
-                    labels: ['Stranger (他人)', 'Boss (上司)', 'Senior (先輩)', 'Colleague (同僚)', 'Friend (友達)', 'Family (家族)'],
-                    datasets: [{
-                        label: 'Politeness Level (丁寧さ)',
-                        data: [100, 90, 75, 50, 20, 10], // Arbitrary "Politeness" metric
-                        borderColor: '#D4A373',
-                        backgroundColor: 'rgba(212, 163, 115, 0.2)',
-                        borderWidth: 3,
-                        tension: 0.4,
-                        fill: true,
-                        pointBackgroundColor: '#52796F',
-                        pointRadius: 6,
-                        pointHoverRadius: 8
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            max: 100,
-                            title: {
-                                display: true,
-                                text: 'Politeness (Keigo -> Casual)'
-                            },
-                            ticks: {
-                                callback: function(value) {
-                                    if(value === 100) return 'Keigo (Suit)';
-                                    if(value === 50) return 'Teineigo';
-                                    if(value === 10) return 'Casual (T-shirt)';
-                                    return '';
-                                }
-                            }
-                        },
-                        x: {
-                            title: {
-                                display: true,
-                                text: 'Relationship Distance'
-                            }
-                        }
-                    },
-                    plugins: {
-                        legend: {
-                            display: false
-                        },
-                        tooltip: {
-                            callbacks: {
-                                label: function(context) {
-                                    const value = context.raw;
-                                    if (value > 80) return "Use Keigo (Formal Suit)";
-                                    if (value > 40) return "Mix Polite & Casual";
-                                    return "Use Casual (T-shirt & Jeans)";
-                                }
-                            }
+        const ctx = document.getElementById('styleChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['知らない人 (Strangers)', '上司 (Boss)', '先輩 (Senior)', '同僚 (Colleague)', '友達 (Friend)', '親友 (BFF)'],
+                datasets: [{
+                    label: '丁寧さのレベル (Politeness Level)',
+                    data: [100, 95, 80, 50, 20, 5],
+                    borderColor: '#D4A373',
+                    backgroundColor: 'rgba(212, 163, 115, 0.1)',
+                    fill: true,
+                    tension: 0.4,
+                    pointBackgroundColor: '#52796F'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        ticks: {
+                            callback: value => (value === 100 ? '敬語 / Keigo' : (value === 0 ? 'カジュアル / Casual' : ''))
                         }
                     }
+                },
+                plugins: {
+                    legend: { display: false }
                 }
-            });
+            }
         });
+
+        function toggleRule(card) {
+            card.classList.toggle('ring-2');
+            card.classList.toggle('ring-[#D4A373]');
+        }
+
+        function buildScript() {
+            const item = document.getElementById('fav-item').value || "それ";
+            const emotion = document.getElementById('emotion-select').value;
+            const resultBox = document.getElementById('result-box');
+            
+            let dialog = "";
+            let translation = "";
+            
+            switch(emotion) {
+                case 'ワクワク':
+                    dialog = `
+                        <p><strong>A:</strong> 今週末、${item}のイベントがあるんだって！</p>
+                        <p><strong>B:</strong> 本当！？もう、今から<strong>${emotion}</strong>しちゃう！</p>
+                        <p><strong>A:</strong> ${item}に<strong>目がない</strong>もんね。一緒に行こうよ！</p>
+                    `;
+                    translation = `
+                        <p class="text-xs text-gray-400 mt-4 italic border-t pt-2">
+                        A: I heard there's a ${item} event this weekend!<br>
+                        B: Really!? I'm already so <strong>excited</strong>!<br>
+                        A: Well, you do <strong>have a weakness</strong> for ${item}. Let's go together!
+                        </p>
+                    `;
+                    break;
+                case 'ペコペコ':
+                    dialog = `
+                        <p><strong>A:</strong> ねぇ、お腹<strong>${emotion}</strong>じゃない？</p>
+                        <p><strong>B:</strong> うん、死にそう。美味しい${item}が食べたいなぁ。</p>
+                        <p><strong>A:</strong> いいね！${item}なら、駅前のあのお店行ってみる？</p>
+                    `;
+                    translation = `
+                        <p class="text-xs text-gray-400 mt-4 italic border-t pt-2">
+                        A: Hey, aren't you <strong>starving</strong>?<br>
+                        B: Yeah, I'm dying. I really want to eat some delicious ${item}.<br>
+                        A: Sounds good! If it's ${item}, shall we try that shop in front of the station?
+                        </p>
+                    `;
+                    break;
+                case 'バタバタ':
+                    dialog = `
+                        <p><strong>A:</strong> 最近、仕事どう？忙しい？</p>
+                        <p><strong>B:</strong> うん、${item}のプロジェクトで毎日<strong>${emotion}</strong>してるんだ。</p>
+                        <p><strong>A:</strong> 大変だね...。落ち着いたら飲みに行こう！</p>
+                    `;
+                    translation = `
+                        <p class="text-xs text-gray-400 mt-4 italic border-t pt-2">
+                        A: How's work lately? Busy?<br>
+                        B: Yeah, I'm <strong>hectic</strong> every day with the ${item} project.<br>
+                        A: That's tough... Let's go for a drink once things settle down!
+                        </p>
+                    `;
+                    break;
+                case 'ズキュン':
+                    dialog = `
+                        <p><strong>A:</strong> 昨日、${item}の新しいポスター見た？</p>
+                        <p><strong>B:</strong> 見た！デザインがカッコ良すぎて、胸が<strong>${emotion}</strong>ときちゃった。</p>
+                        <p><strong>A:</strong> あはは、${item}のこと本当に好きなんだね！</p>
+                    `;
+                    translation = `
+                        <p class="text-xs text-gray-400 mt-4 italic border-t pt-2">
+                        A: Did you see the new ${item} poster yesterday?<br>
+                        B: I did! The design was so cool, my heart was totally <strong>struck</strong>.<br>
+                        A: Haha, you really do love ${item}, don't you?
+                        </p>
+                    `;
+                    break;
+                case 'ムカムカ':
+                    dialog = `
+                        <p><strong>A:</strong> さっきから、顔色が悪いけど大丈夫？</p>
+                        <p><strong>B:</strong> さっき変な人に ${item}を壊されちゃって、もう<strong>${emotion}</strong>してるの。</p>
+                        <p><strong>A:</strong> それはひどいね。落ち着いて、お茶でも飲もう。</p>
+                    `;
+                    translation = `
+                        <p class="text-xs text-gray-400 mt-4 italic border-t pt-2">
+                        A: You've looked pale for a while, are you okay?<br>
+                        B: Someone strange just broke my ${item}, and I'm just so <strong>irritated</strong> now.<br>
+                        A: That's terrible. Calm down, let's have some tea.
+                        </p>
+                    `;
+                    break;
+            }
+            
+            resultBox.innerHTML = `
+                <div class="text-left text-gray-800 w-full animate-in fade-in duration-500">
+                    <div class="border-l-4 border-[#D4A373] pl-4 space-y-2">
+                        ${dialog}
+                    </div>
+                    ${translation}
+                </div>
+            `;
+            resultBox.classList.remove('text-gray-400', 'italic');
+        }
     </script>
 </body>
 </html>
